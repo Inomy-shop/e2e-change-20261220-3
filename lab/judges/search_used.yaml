@@ -1,0 +1,18 @@
+schema: lab.judge/1
+id: search_used
+kind: code_rule
+aims_at: shop.search
+reads:
+- step.search.output
+needs_expected_facts: false
+output: verdict
+reason_codes:
+- no_search
+- search_ran
+code: lab/judges/search_used.py:grade
+attach:
+- steps:
+  - shop.search
+  traffic:
+  - real
+owner: walk-priya@inomy.shop

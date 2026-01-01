@@ -1,0 +1,16 @@
+include:
+- app/**
+- prompts/**
+- skills/**
+- tools/**
+- lab/**
+- evals/**
+- schemas/**
+exclude:
+- README.md
+- '**/README.md'
+- ORACLE.yaml
+classes:
+  evals_data:
+  - evals/shop/*.yaml
+  full_always: []

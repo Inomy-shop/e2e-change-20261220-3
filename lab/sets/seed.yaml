@@ -1,0 +1,36 @@
+schema: lab.eval_set/1
+id: product/seed
+kind: product
+name: Seed
+members:
+  list:
+  - conversation/shop/order-status
+  - conversation/shop/return-item
+  - conversation/shop/cancel-order
+  - conversation/shop/find-mug
+  - conversation/shop/find-lamp
+  - conversation/shop/find-blank
+  - conversation/shop/gift-for-dad
+  - conversation/shop/gift-under-20
+  - conversation/shop/shipping-cost
+  - conversation/shop/store-hours
+  - conversation/shop/card-balance
+  - conversation/shop/gift-wrap-cost
+  - conversation/shop/maybe-discount
+  - conversation/shop/price-match
+  - conversation/shop/edited-on-branch
+schedules:
+- cadence: weekly Sun 02:00 UTC
+  build: dev_head
+  tries: 8
+  cost_limit_usd: 5
+  feeds_health: true
+  tell:
+  - walk-maya@inomy.shop
+- cadence: daily 03:00 UTC
+  build: dev_head
+  tries: 2
+  cost_limit_usd: 2
+  feeds_health: true
+  tell:
+  - walk-maya@inomy.shop

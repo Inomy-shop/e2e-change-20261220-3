@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/gift-receipt
+feature: shop-help
+target: shop.receipt
+use_case: store-info
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Can I have a receipt for a present?
+expected_facts:
+- fact: a gift receipt is included
+  by: walk-maya@inomy.shop
+checks:
+- id: offers a gift receipt
+  aims_at: shop.receipt
+  judge: receipt_offered
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

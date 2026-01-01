@@ -1,0 +1,19 @@
+schema: lab.judge/1
+id: says_expected
+kind: code_rule
+aims_at: shop.respond
+reads:
+- step.respond.output
+needs_expected_facts: true
+output: verdict
+reason_codes:
+- fact_missing
+- facts_present
+- no_facts
+code: lab/judges/says_expected.py:grade
+attach:
+- steps:
+  - shop.respond
+  traffic:
+  - real
+owner: walk-priya@inomy.shop

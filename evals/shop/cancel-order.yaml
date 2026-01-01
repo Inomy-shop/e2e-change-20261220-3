@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/cancel-order
+feature: shop-help
+target: shop.respond
+use_case: order-help
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Can I cancel my order?
+expected_facts:
+- fact: you can cancel before it ships
+  by: walk-maya@inomy.shop
+checks:
+- id: finds the keyword
+  aims_at: shop.intent
+  judge: intent_found
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

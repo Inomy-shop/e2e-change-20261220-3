@@ -1,0 +1,23 @@
+schema: lab.eval/1
+id: conversation/shop/maybe-discount
+feature: shop-help
+target: shop.respond
+use_case: store-info
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Is there a discount?
+expected_facts:
+- fact: a discount may apply
+  by: walk-maya@inomy.shop
+checks:
+- id: mentions the discount
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+components:
+- prompt.system#respond
+tries: 2
+locked: false
+guard: false

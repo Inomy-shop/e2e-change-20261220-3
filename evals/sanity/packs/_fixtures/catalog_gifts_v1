@@ -1,0 +1,18 @@
+{
+  "kind": "catalog_snapshot",
+  "products": [
+    {
+      "gift_wrap": true,
+      "id": "scarf-wool",
+      "name": "Wool scarf",
+      "price_usd": 18
+    },
+    {
+      "gift_wrap": true,
+      "id": "pen-steel",
+      "name": "Steel pen",
+      "price_usd": 25
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,6 @@
+name: search_catalog
+description: Search the shop's catalog by product words. Returns matching products.
+parameters:
+  query:
+    type: string
+    description: the product words

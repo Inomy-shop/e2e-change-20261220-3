@@ -1,0 +1,28 @@
+schema: lab.eval/1
+id: conversation/shop/order-status
+feature: shop-help
+target: shop.respond
+use_case: order-help
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Where is my order?
+expected_facts:
+- fact: your order ships in 2 days
+  by: walk-maya@inomy.shop
+checks:
+- id: finds the keyword
+  aims_at: shop.intent
+  judge: intent_found
+  turns:
+  - 1
+- id: says the order's date
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+components:
+- prompt.system#intent
+tries: 2
+locked: false
+guard: false

@@ -1,0 +1,138 @@
+schema: lab.declaration/1
+product: e2e-change
+repositories:
+- name: Inomy-shop/e2e-change
+  default_branch: dev
+runtime: python-uv
+flows:
+- id: shop
+  owner: walk-maya@inomy.shop
+  state: in_code
+  kinds_of_case:
+  - id: plain_ask
+    feature: shop-help
+  - id: gift_ask
+    feature: gift-notes
+  steps:
+  - id: shop.intent
+    owner: walk-ravi@inomy.shop
+    produces: the keywords the ask contains
+    reads:
+    - turn.user_text
+    extractor: lab/extractors/intent.py:extract
+    reason_codes:
+    - no_keyword
+    runs_alone:
+      entry_point: app.shop:intent
+      input: schemas/turn_in.json
+      replay: true
+    components:
+    - prompt.system#intent
+  - id: shop.search
+    owner: walk-ravi@inomy.shop
+    produces: the catalog search's query and results
+    reads:
+    - turn.user_text
+    - fixture.catalog
+    extractor: lab/extractors/search.py:extract
+    reason_codes:
+    - no_search
+    runs_alone:
+      entry_point: app.shop:search
+      input: schemas/turn_in.json
+      replay: true
+    components:
+    - tool.search
+  - id: shop.gifts
+    owner: walk-ravi@inomy.shop
+    produces: gift ideas for the ask
+    reads:
+    - turn.user_text
+    extractor: lab/extractors/gifts.py:extract
+    reason_codes:
+    - no_ideas
+    runs_alone:
+      entry_point: app.shop:gifts
+      input: schemas/turn_in.json
+      replay: true
+    components:
+    - skill.gift-ideas
+    - model.gifts
+  - id: shop.respond
+    owner: walk-ravi@inomy.shop
+    produces: the reply
+    reads:
+    - step.intent.output
+    extractor: lab/extractors/respond.py:extract
+    reason_codes:
+    - fact_missing
+    runs_alone:
+      entry_point: app.shop:respond
+      input: schemas/turn_in.json
+      replay: true
+    components:
+    - prompt.system#respond
+  - id: shop.receipt
+    owner: walk-ravi@inomy.shop
+    produces: the gift receipt line
+    reads:
+    - turn.user_text
+    extractor: lab/extractors/receipt.py:extract
+    reason_codes:
+    - no_receipt
+    runs_alone:
+      entry_point: app.shop:receipt
+      input: schemas/turn_in.json
+      replay: true
+    components:
+    - skill.gift-receipt
+components:
+- id: prompt.system#intent
+  kind: prompt_section
+  location:
+    file: prompts/system.txt
+    section: Intent
+  sent: every_turn
+  runs_alone:
+    through_step: shop.intent
+  owner: walk-ravi@inomy.shop
+- id: prompt.system#respond
+  kind: prompt_section
+  location:
+    file: prompts/system.txt
+    section: Respond
+  sent: every_turn
+  runs_alone:
+    through_step: shop.respond
+  owner: walk-ravi@inomy.shop
+- id: tool.search
+  kind: tool_description
+  location:
+    file: tools/search.yaml
+  sent: every_turn
+  runs_alone:
+    through_step: shop.search
+  owner: walk-ravi@inomy.shop
+- id: skill.gift-ideas
+  kind: skill
+  location:
+    file: skills/gift-ideas/SKILL.md
+  runs_alone:
+    through_step: shop.gifts
+  owner: walk-ravi@inomy.shop
+- id: model.gifts
+  kind: model_settings
+  location:
+    file: app/models/gifts.yaml
+  owner: walk-ravi@inomy.shop
+- id: skill.gift-receipt
+  kind: skill
+  location:
+    file: skills/gift-receipt/SKILL.md
+  runs_alone:
+    through_step: shop.receipt
+  owner: walk-ravi@inomy.shop
+instrumentation:
+  turn_ids:
+  - request_id
+  build_stamp: required

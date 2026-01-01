@@ -1,0 +1,11 @@
+schema: lab.eval_set/1
+id: product/smoke
+kind: fallback
+name: Smoke
+members:
+  list:
+  - conversation/shop/order-status
+  - conversation/shop/find-mug
+  - conversation/shop/gift-for-dad
+  - conversation/shop/shipping-cost
+  - conversation/shop/store-hours

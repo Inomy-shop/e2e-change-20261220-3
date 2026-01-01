@@ -1,0 +1,18 @@
+schema: lab.judge/1
+id: intent_found
+kind: code_rule
+aims_at: shop.intent
+reads:
+- step.intent.output
+needs_expected_facts: false
+output: verdict
+reason_codes:
+- no_keyword
+- keyword_found
+code: lab/judges/intent_found.py:grade
+attach:
+- steps:
+  - shop.intent
+  traffic:
+  - real
+owner: walk-priya@inomy.shop

@@ -1,0 +1,28 @@
+package: package/gift-notes
+feature: gift-notes
+document_version: 1
+bar:
+  steps:
+    shop.respond: 0.8
+  overall: 0.8
+members:
+  live:
+  - conversation/shop/gift-for-dad
+  - conversation/shop/gift-under-20
+  - conversation/shop/gift-wrap-cost
+  building:
+  - conversation/shop/gift-note-card
+  - conversation/shop/gift-note-long
+building_versions:
+  conversation/shop/gift-note-card: e59180696fc7fbda344716d3877c05e691dda70b5bf190f638084ac8c1a34bc1
+  conversation/shop/gift-note-long: 533b11fa74c3074987432111fb204a90b9500e80cefccd40730247007dc20b83
+limit_usd: 2.0
+judges:
+  says_expected:
+    code: fixture/handoff/says_expected.revision.py
+    function: grade
+    reason_codes:
+    - fact_missing
+    - facts_present
+    - no_facts
+    - no_note

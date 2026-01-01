@@ -1,0 +1,24 @@
+schema: lab.eval/1
+id: conversation/shop/return-item
+feature: shop-help
+target: shop.respond
+use_case: order-help
+kind_of_case: plain_ask
+persona: budget_shopper
+input:
+- role: user
+  text: How do I return an item?
+expected_facts:
+- fact: returns are free for 30 days
+  by: walk-maya@inomy.shop
+checks:
+- id: says the return policy
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+components:
+- prompt.system#intent
+tries: 2
+locked: false
+guard: false

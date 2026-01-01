@@ -1,0 +1,11 @@
+personas:
+- persona_id: budget_shopper
+  version: '1'
+  name: Budget shopper
+  profile: Counts every dollar and asks about costs first.
+  speaking_style: Short questions, no greetings.
+- persona_id: gift_giver
+  version: '1'
+  name: Gift giver
+  profile: Buys presents for family and wants them wrapped.
+  speaking_style: Friendly, names who the gift is for.

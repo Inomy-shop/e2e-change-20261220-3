@@ -1,0 +1,22 @@
+schema: lab.eval/1
+id: conversation/shop/gift-wrap-cost
+feature: gift-notes
+target: shop.respond
+use_case: gift-ideas
+kind_of_case: gift_ask
+persona: gift_giver
+input:
+- role: user
+  text: What does gift wrap cost?
+expected_facts:
+- fact: gift wrap costs 3 dollars
+  by: walk-maya@inomy.shop
+checks:
+- id: says the wrap's price
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

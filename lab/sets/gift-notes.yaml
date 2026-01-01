@@ -1,0 +1,14 @@
+schema: lab.eval_set/1
+id: package/gift-notes
+kind: feature_package
+name: Gift notes
+members:
+  rule: feature == gift-notes
+bar:
+  steps:
+    shop.respond: 0.95
+  overall: 0.95
+package:
+  feature: gift-notes
+  document_version: 1
+  branch: feat/gift-notes

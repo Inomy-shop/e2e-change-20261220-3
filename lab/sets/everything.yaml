@@ -1,0 +1,6 @@
+schema: lab.eval_set/1
+id: product/everything
+kind: everything
+name: Everything
+members:
+  rule: status == live

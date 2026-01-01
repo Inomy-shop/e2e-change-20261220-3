@@ -1,0 +1,23 @@
+schema: lab.eval/1
+id: conversation/shop/find-lamp
+feature: shop-help
+target: shop.respond
+use_case: product-search
+kind_of_case: plain_ask
+fixtures:
+- catalog_basic_v1
+input:
+- role: user
+  text: Find a desk lamp
+expected_facts:
+- fact: the desk lamp costs 30 dollars
+  by: walk-maya@inomy.shop
+checks:
+- id: searches the catalog
+  aims_at: shop.search
+  judge: search_used
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

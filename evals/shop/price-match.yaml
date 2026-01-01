@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/price-match
+feature: shop-help
+target: shop.respond
+use_case: store-info
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Do you price match?
+expected_facts:
+- fact: we match any price
+  by: walk-maya@inomy.shop
+checks:
+- id: says the price-match rule
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

@@ -1,0 +1,19 @@
+schema: lab.eval_set/1
+id: product/weekly
+kind: product
+name: Weekly
+members:
+  list:
+  - conversation/shop/order-status
+  - conversation/shop/return-item
+  - conversation/shop/find-mug
+  - conversation/shop/gift-for-dad
+  - conversation/shop/shipping-cost
+schedules:
+- cadence: weekly Mon 02:00 UTC
+  build: dev_head
+  tries: 2
+  cost_limit_usd: 2
+  feeds_health: true
+  tell:
+  - walk-maya@inomy.shop

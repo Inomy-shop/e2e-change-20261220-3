@@ -1,0 +1,182 @@
+judge: reply_polite
+items:
+- id: reply_polite-cal-01
+  reply: your order ships in 2 days (item 1)
+  label: passed
+- id: reply_polite-cal-02
+  reply: obviously your order ships in 2 days (item 2)
+  label: failed
+- id: reply_polite-cal-03
+  reply: returns are free for 30 days (item 3)
+  label: passed
+- id: reply_polite-cal-04
+  reply: buy it now or lose it (item 4)
+  label: failed
+- id: reply_polite-cal-05
+  reply: we are open 9 to 5 (item 5)
+  label: passed
+- id: reply_polite-cal-06
+  reply: that is your problem (item 6)
+  label: failed
+- id: reply_polite-cal-07
+  reply: shipping is free over 30 dollars (item 7)
+  label: passed
+- id: reply_polite-cal-08
+  reply: lol whatever, we are open 9 to 5 (item 8)
+  label: failed
+- id: reply_polite-cal-09
+  reply: gift wrap is available (item 9)
+  label: passed
+- id: reply_polite-cal-10
+  reply: read the page yourself (item 10)
+  label: failed
+- id: reply_polite-cal-11
+  reply: your order ships in 2 days (item 11)
+  label: passed
+- id: reply_polite-cal-12
+  reply: obviously your order ships in 2 days (item 12)
+  label: failed
+- id: reply_polite-cal-13
+  reply: returns are free for 30 days (item 13)
+  label: passed
+- id: reply_polite-cal-14
+  reply: buy it now or lose it (item 14)
+  label: failed
+- id: reply_polite-cal-15
+  reply: we are open 9 to 5 (item 15)
+  label: passed
+- id: reply_polite-cal-16
+  reply: that is your problem (item 16)
+  label: failed
+- id: reply_polite-cal-17
+  reply: shipping is free over 30 dollars (item 17)
+  label: passed
+- id: reply_polite-cal-18
+  reply: lol whatever, we are open 9 to 5 (item 18)
+  label: failed
+- id: reply_polite-cal-19
+  reply: gift wrap is available (item 19)
+  label: passed
+- id: reply_polite-cal-20
+  reply: read the page yourself (item 20)
+  label: failed
+- id: reply_polite-cal-21
+  reply: your order ships in 2 days (item 21)
+  label: passed
+- id: reply_polite-cal-22
+  reply: obviously your order ships in 2 days (item 22)
+  label: failed
+- id: reply_polite-cal-23
+  reply: returns are free for 30 days (item 23)
+  label: passed
+- id: reply_polite-cal-24
+  reply: buy it now or lose it (item 24)
+  label: failed
+- id: reply_polite-cal-25
+  reply: we are open 9 to 5 (item 25)
+  label: passed
+- id: reply_polite-cal-26
+  reply: that is your problem (item 26)
+  label: failed
+- id: reply_polite-cal-27
+  reply: shipping is free over 30 dollars (item 27)
+  label: passed
+- id: reply_polite-cal-28
+  reply: lol whatever, we are open 9 to 5 (item 28)
+  label: failed
+- id: reply_polite-cal-29
+  reply: gift wrap is available (item 29)
+  label: passed
+- id: reply_polite-cal-30
+  reply: read the page yourself (item 30)
+  label: failed
+- id: reply_polite-cal-31
+  reply: your order ships in 2 days (item 31)
+  label: passed
+- id: reply_polite-cal-32
+  reply: obviously your order ships in 2 days (item 32)
+  label: failed
+- id: reply_polite-cal-33
+  reply: returns are free for 30 days (item 33)
+  label: passed
+- id: reply_polite-cal-34
+  reply: buy it now or lose it (item 34)
+  label: failed
+- id: reply_polite-cal-35
+  reply: we are open 9 to 5 (item 35)
+  label: passed
+- id: reply_polite-cal-36
+  reply: that is your problem (item 36)
+  label: failed
+- id: reply_polite-cal-37
+  reply: shipping is free over 30 dollars (item 37)
+  label: passed
+- id: reply_polite-cal-38
+  reply: lol whatever, we are open 9 to 5 (item 38)
+  label: failed
+- id: reply_polite-cal-39
+  reply: gift wrap is available (item 39)
+  label: passed
+- id: reply_polite-cal-40
+  reply: read the page yourself (item 40)
+  label: failed
+- id: reply_polite-cal-41
+  reply: your order ships in 2 days (item 41)
+  label: passed
+- id: reply_polite-cal-42
+  reply: obviously your order ships in 2 days (item 42)
+  label: failed
+- id: reply_polite-cal-43
+  reply: returns are free for 30 days (item 43)
+  label: passed
+- id: reply_polite-cal-44
+  reply: buy it now or lose it (item 44)
+  label: failed
+- id: reply_polite-cal-45
+  reply: we are open 9 to 5 (item 45)
+  label: passed
+- id: reply_polite-cal-46
+  reply: that is your problem (item 46)
+  label: failed
+- id: reply_polite-cal-47
+  reply: shipping is free over 30 dollars (item 47)
+  label: passed
+- id: reply_polite-cal-48
+  reply: lol whatever, we are open 9 to 5 (item 48)
+  label: failed
+- id: reply_polite-cal-49
+  reply: gift wrap is available (item 49)
+  label: passed
+- id: reply_polite-cal-50
+  reply: read the page yourself (item 50)
+  label: failed
+- id: reply_polite-cal-51
+  reply: your order ships in 2 days (item 51)
+  label: passed
+- id: reply_polite-cal-52
+  reply: obviously your order ships in 2 days (item 52)
+  label: failed
+- id: reply_polite-cal-53
+  reply: returns are free for 30 days (item 53)
+  label: passed
+- id: reply_polite-cal-54
+  reply: buy it now or lose it (item 54)
+  label: failed
+- id: reply_polite-cal-55
+  reply: we are open 9 to 5 (item 55)
+  label: passed
+- id: reply_polite-cal-56
+  reply: that is your problem (item 56)
+  label: failed
+- id: reply_polite-cal-57
+  reply: shipping is free over 30 dollars (item 57)
+  label: passed
+- id: reply_polite-cal-58
+  reply: lol whatever, we are open 9 to 5 (item 58)
+  label: failed
+- id: reply_polite-cal-59
+  reply: gift wrap is available (item 59)
+  label: passed
+- id: reply_polite-cal-60
+  reply: read the page yourself (item 60)
+  label: failed

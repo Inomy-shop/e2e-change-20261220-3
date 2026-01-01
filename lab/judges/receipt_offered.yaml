@@ -1,0 +1,18 @@
+schema: lab.judge/1
+id: receipt_offered
+kind: code_rule
+aims_at: shop.receipt
+reads:
+- step.receipt.output
+needs_expected_facts: false
+output: verdict
+reason_codes:
+- no_receipt
+- receipt_offered
+code: lab/judges/receipt_offered.py:grade
+attach:
+- steps:
+  - shop.receipt
+  traffic:
+  - real
+owner: walk-priya@inomy.shop

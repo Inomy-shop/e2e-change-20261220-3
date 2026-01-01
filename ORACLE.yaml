@@ -1,0 +1,1094 @@
+# The oracle of the `e2e-change` fixture repository (HX-FIXTURE-REPOS; plan r5 §0.11 row 3 and
+# J9 (a): "a known map, and one scripted push per D10 cause, each with an oracle of picked evals
+# and its reason"). Written by hand from the spec (EVAL-MODULE-SPEC D7 to D10, D13, rules 6
+# and 7); tests/e2e/fixture_repos/test_e2e_change.py checks it against the generated tree.
+
+fixture: e2e-change
+repository: Inomy-shop/e2e-change
+default_branch: dev
+product: e2e-change
+plan_steps: [J9-01, J9-02, J9-03, J9-04, J9-05, J9-06, J9-07, J9-08, J9-09, J9-11, J9-17,
+  J9-20, J9-21, J9-22, J9-25, J9-28, J9-33, J9-34, J9-36, J9-37]
+
+# What the Lab and the harness must give before the J9 suite can pass on this fixture. Each is
+# outside this fixture; the tests here check the fixture against a reference of the spec, not
+# against these Lab paths. The suite stops with the line's name when one is missing.
+prerequisites:
+  - "Lab (EVF2a): lab.eval/1 rows import as needs_deploy, and a run resolves only deployed
+    rows; the seed's runs need native evals that can run"
+  - "Lab D10 selection: lab/checks/planner.py picks edited evals or the smoke set today; the
+    declared, observed-use and check-aimed-at-step links, their order, the judge-only,
+    extractor-only and bar-only previews and the map diff's gap draft are needed"
+  - "Lab rule 6 and D7: lab/checks/sides.py takes the head as the trusted build of the current
+    side; grading both sides by dev's judges, re-grading the stored baseline with dev's newer
+    judge, and showing branch-edited evals apart are needed"
+  - "Lab RN-7: a named-run baseline (vs=run:<id>) answers 501 today (lab/api/routes/branches.py)"
+  - "HX-FIXTURE-APP: app/shop.py answers this oracle's app contract, and the import's trusted
+    export runs on this tree"
+  - "HX-PRODUCTS: the product e2e-change imported from dev, the calibration set
+    (fixture/calibration/reply_polite.yaml) seeded, and the seed's runs made"
+  - "J9-25's hand-off: G approves the package revision (fixture/handoff/) after s15's push 1;
+    the Lab's approval commit lands on feat/gift-notes after it, and the publisher pushes
+    nothing to that branch afterwards"
+
+# The order the J9 walk makes the scenarios' pushes, after the seed's first two runs and every
+# branch's cut: d01, then the named run, then these. s10, s11 and s12 run nothing and read the
+# seed's stored results (D13's sample, re-extraction, the bar preview), so they come before any
+# check adds runs. s14 is the first that runs, so warranty's merge-base run (J9-08) is s14's to
+# make; s15 and s18 pick warranty after it. s20, J22-06's running push, comes before s19. s19,
+# J10-07's prepared push, comes last: its checks are held for the J10 suite, and gift-receipt's
+# merge-base run is its own.
+walk_order: [d01-dev-judge-bump, s10-judge-only, s11-extractor-only, s12-bar-only, s14-regress,
+  s01-declared-component, s02-observed-use, s03-check-aims-at-step, s04-changed-eval,
+  s05-changed-fixture, s06-changed-persona, s07-added-set-member, s08-declaration,
+  s09-nothing-mapped, s13-model-change, s15-feature-branch, s18-mixed-order, s16-no-pr,
+  s17-working-copy, s20-running-push, s19-prepared-push, d02-dev-driver-bump]
+
+# On eval traffic the code rules grade only through the checks that name them (they attach to
+# real traffic). The model judge also attaches to eval turns; the oracle takes it to
+# pass every stored reply under dev's rubric, which none breaks (no blame, sarcasm or pressure).
+eval_traffic_attachments: [reply_polite]
+
+# What every scenario assumes, in this order.
+seed:
+  # 1. The base tree is published on dev (publish.py `base`) and imported as the product.
+  # 2. Two counting runs of the `product/seed` set (every eval but `warranty` and
+  #    `gift-receipt`, which s14 and s19 run on the merge base; rule 3: by-hand
+  #    runs don't count), each of its two schedules run once on that build, graded by the base
+  #    judges: `history`, 8 tries, gives D10 its likelihood to fail and D13 its stored turns;
+  #    then `baseline`, at the change check's tries, gives the merge base its reusable results
+  #    (D7 like for like needs the same tries) and the package's live members their stored
+  #    bar results.
+  # 3. Every branch scenario is cut (publish.py `cut`), so every merge base is this build.
+  # 4. d01 lands on dev; then `weekly-after-d01` runs product/weekly's own counting schedule once
+  #    on dev's new head, graded by the newer judge: the named run J9-33 compares with. The
+  #    seed then holds 160 stored turns.
+  runs:
+    - {name: history, set: product/seed, build: base, tries: 8}
+    - {name: baseline, set: product/seed, build: base, tries: 2}
+    - {name: weekly-after-d01, set: product/weekly, build: dev_after_d01, tries: 2,
+       after: d01-dev-judge-bump}
+  not_in_seed_runs: [conversation/shop/warranty, conversation/shop/gift-receipt]
+  # The change check's tries: lab/checks/plan_check.py PR_TRIES.
+  pr_tries: 2
+  # The model judge's calibration set, published at fixture/calibration/reply_polite.yaml.
+  calibration: {judge: reply_polite, items: 60, first: reply_polite-cal-01,
+    last: reply_polite-cal-60}
+
+# HX-E2E-CHANGE-SEEDERS: every seed step runs after ready (HX-SEED-ORDER). A run needs the done
+# import, and a step that waits leaves the copy `ready` (tests/e2e/f03/seeders.py
+# `e2e_change_seeders`: e2e-j9's runs through F05's fixture clock, the rest named waits).
+seed_phases:
+  post_ready: ["run:history", "run:baseline", "run:weekly-after-d01", calibration]
+
+# J9-25's hand-off: the package revision G approves in the Lab for the gift-notes feature, as
+# published at fixture/handoff/gift-notes-revision.yaml: its bar, members, the building evals'
+# versions (sha-256 of their files on the feature's branch), its limit, and its version of
+# `says_expected`, which grades the package's building members; the live members keep dev's.
+handoff:
+  revision:
+    package: package/gift-notes
+    feature: gift-notes
+    document_version: 1
+    bar: {steps: {shop.respond: 0.8}, overall: 0.8}
+    members:
+      live: [conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+        conversation/shop/gift-wrap-cost]
+      building: [conversation/shop/gift-note-card, conversation/shop/gift-note-long]
+    building_versions:
+      conversation/shop/gift-note-card: e59180696fc7fbda344716d3877c05e691dda70b5bf190f638084ac8c1a34bc1
+      conversation/shop/gift-note-long: 533b11fa74c3074987432111fb204a90b9500e80cefccd40730247007dc20b83
+    limit_usd: 2.0
+    judges:
+      says_expected:
+        code: fixture/handoff/says_expected.revision.py
+        function: grade
+        reason_codes: [fact_missing, facts_present, no_facts, no_note]
+
+# Each eval on the base build, and on dev after d01 where that differs (the fixture app's
+# contract, below, graded by the build's judges).
+evals:
+  conversation/shop/order-status: {base: pass}
+  conversation/shop/return-item: {base: pass}
+  conversation/shop/cancel-order: {base: pass}
+  conversation/shop/find-mug: {base: pass}
+  conversation/shop/find-lamp: {base: pass}
+  conversation/shop/find-blank: {base: pass}
+  conversation/shop/gift-for-dad: {base: pass}
+  conversation/shop/gift-under-20: {base: pass}
+  conversation/shop/gift-wrap-cost: {base: fail}
+  conversation/shop/shipping-cost: {base: pass}
+  conversation/shop/store-hours: {base: pass}
+  conversation/shop/card-balance: {base: fail, dev: pass}
+  conversation/shop/maybe-discount: {base: pass}
+  conversation/shop/price-match: {base: fail}
+  conversation/shop/warranty: {base: pass}
+  conversation/shop/edited-on-branch: {base: pass}
+  conversation/shop/gift-receipt: {base: pass}
+
+# The fallback ("smoke") set, lab/sets/smoke.yaml.
+smoke_set: [conversation/shop/order-status, conversation/shop/find-mug,
+  conversation/shop/gift-for-dad, conversation/shop/shipping-cost, conversation/shop/store-hours]
+
+# Components loaded on use, and the evals whose seed traces name them (D10's observed use), and
+# the model the traces show served (J9-37).
+observed_use:
+  skill.gift-ideas: [conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+    conversation/shop/gift-wrap-cost]
+  model.gifts: [conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+    conversation/shop/gift-wrap-cost]
+observed_models: {model.gifts: gpt-4.1-mini}
+
+# The fixture app (HX-FIXTURE-APP builds it against this contract; the tests simulate it):
+# - `prompts/system.txt` section `Respond` holds rules `- when "<keyword>": say "<phrase>"`,
+#   optionally ending ` on odd tries` or ` on try <n>`. A turn's reply says, in rule order,
+#   the phrase of each rule whose keyword the user's text contains (case-insensitive), only on
+#   the tries the rule names when it names any; then, when the search found products,
+#   "found <their names, lowercased, joined by ' and '>"; all joined with ". ".
+# - step `shop.intent` outputs the matched keywords. `shop.search` runs when the text contains
+#   "find": its query is the lowercased text after "find" with "?" removed, not trimmed, and its
+#   results are the products of the eval's fixtures sharing a word with the query.
+#   `shop.gifts` runs when the text contains "gift", reading skill `gift-ideas` and the model
+#   settings `app/models/gifts.yaml`. `shop.receipt` runs when the text contains "receipt",
+#   reading skill `gift-receipt`: its output is "a gift receipt is included".
+# - each stored turn has a turn id `<run>/<eval slug>/t<try>` and carries the eval's expected
+#   facts, every step's output, `components_used` (the ids of the components of every step the
+#   turn reached, model settings and skills included) and `models_used` (the model ids it
+#   called): what D10's observed use and J9-37 read.
+# - the judges grade the record the step extractors make from the stored turn. The extractors
+#   follow ARCHITECTURE R13.9 (`extract(turn, step)`): `{not_reached: <step>}` when the turn has
+#   no span for the step, else the turn itself (`True`) or, for s11's search extractor, the turn
+#   with its query trimmed. The code rules follow the code runner's contract
+#   (lab/engine/code_runner/shim.py): `grade(turn, context)` returns
+#   {verdict: passed|failed|not_applicable, reason_code}.
+app_contract: lab.e2e_fixture_app/1
+
+# Words used below:
+# - a pick's `why` lists every D10 link from the change to the eval, the most direct first;
+#   the J9 suite asserts the first one as the pick's recorded reason (SELECTION-CAUSES).
+# - `order.tiers` groups the picks by their first link. J9-04 states declared_component, then
+#   observed_use, then check_aims_at_step; the other links' tiers sit first here, which is the
+#   fixture's assumption, not the spec's, and the suite does not assert it. Inside a tier the
+#   order is free, except `likelier_first`: the evals that failed in the seed's history (as
+#   graded then) come before those that never did. `no_history` and `regraded` evals are
+#   unranked: the first has no history; the second's history verdicts change under dev's newer
+#   judge, so its rank depends on whether the Lab re-grades history first. `order_holds` in
+#   test_e2e_change.py checks a pick list against it.
+# - outcomes use the change check's words (contracts/machine/change-check.yaml `counts`) and
+#   lab/checks/read.py's grouping with lab.runs.compare.band; branch-edited evals are shown
+#   apart and are not in them.
+# - bar outcomes are D9's: met, below, below_within_noise (the rate's 95% interval holds the
+#   bar) and below_step_not_graded.
+scenarios:
+  - id: s01-declared-component
+    cause: declared component
+    link: declared_component
+    steps: [J9-03, J9-04, J9-33]
+    branch: e2e/declared-component
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [prompts/system.txt]
+        components_changed: ["prompt.system#intent"]
+        picked_by: affected
+        picks:
+          - eval: conversation/shop/order-status
+            why: [{cause: declared_component, via: "prompt.system#intent"},
+                  {cause: check_aims_at_step, via: shop.intent}]
+          - eval: conversation/shop/return-item
+            why: [{cause: declared_component, via: "prompt.system#intent"}]
+          - eval: conversation/shop/cancel-order
+            why: [{cause: check_aims_at_step, via: shop.intent}]
+        order:
+          tiers:
+            - {link: declared_component, evals: [conversation/shop/order-status,
+                                                 conversation/shop/return-item]}
+            - {link: check_aims_at_step, evals: [conversation/shop/cancel-order]}
+    # J9-33: RN-7's "compare with a run": this push against the named run on dev, not the
+    # merge base. The run lacks cancel-order; both sides are graded by dev's judges.
+    compare_with_run:
+      run: weekly-after-d01
+      cohort: [conversation/shop/order-status, conversation/shop/return-item]
+      not_in_run: [conversation/shop/cancel-order]
+      groups: {passing_on_both: [conversation/shop/order-status, conversation/shop/return-item]}
+      like_for_like: {same: [eval, judge, fixture, persona, tries], differs: [build], tries: 2,
+        judge_versions: d01-dev-judge-bump}
+
+  - id: s02-observed-use
+    cause: observed-use component
+    link: observed_use
+    steps: [J9-03]
+    branch: e2e/observed-use
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [skills/gift-ideas/SKILL.md]
+        components_changed: [skill.gift-ideas]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: observed_use,
+                                                         via: skill.gift-ideas}]}
+          - {eval: conversation/shop/gift-under-20, why: [{cause: observed_use,
+                                                          via: skill.gift-ideas}]}
+          - {eval: conversation/shop/gift-wrap-cost, why: [{cause: observed_use,
+                                                           via: skill.gift-ideas}]}
+        order: &gift_order
+          tiers:
+            - {link: observed_use, evals: [conversation/shop/gift-for-dad,
+                                           conversation/shop/gift-under-20,
+                                           conversation/shop/gift-wrap-cost]}
+          likelier_first:
+            - {link: observed_use, failed: [conversation/shop/gift-wrap-cost],
+                                            passed: [conversation/shop/gift-for-dad,
+                                            conversation/shop/gift-under-20]}
+
+  - id: s03-check-aims-at-step
+    cause: a step a check aims at
+    link: check_aims_at_step
+    steps: [J9-03]
+    branch: e2e/check-aims-at-step
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [tools/search.yaml]
+        components_changed: [tool.search]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/find-mug, why: [{cause: check_aims_at_step, via: shop.search}]}
+          - {eval: conversation/shop/find-lamp, why: [{cause: check_aims_at_step,
+                                                      via: shop.search}]}
+          - {eval: conversation/shop/find-blank, why: [{cause: check_aims_at_step,
+                                                       via: shop.search}]}
+        order:
+          tiers:
+            - {link: check_aims_at_step, evals: [conversation/shop/find-blank,
+                                                 conversation/shop/find-lamp,
+                                                 conversation/shop/find-mug]}
+
+  - id: s04-changed-eval
+    cause: an eval
+    link: changed_eval
+    steps: [J9-03]
+    branch: e2e/changed-eval
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [evals/shop/card-balance.yaml]
+        components_changed: []
+        picked_by: affected
+        picks:
+          - eval: conversation/shop/card-balance
+            why: [{cause: changed_eval, via: evals/shop/card-balance.yaml}]
+        order:
+          tiers:
+            - {link: changed_eval, evals: [conversation/shop/card-balance]}
+
+  - id: s05-changed-fixture
+    cause: a fixture
+    link: changed_fixture
+    steps: [J9-03, J9-05]
+    branch: e2e/changed-fixture
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [evals/sanity/packs/_fixtures/catalog_basic_v1]
+        components_changed: []
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/find-mug, why: [{cause: changed_fixture,
+                                                     via: catalog_basic_v1}]}
+          - {eval: conversation/shop/find-lamp, why: [{cause: changed_fixture,
+                                                      via: catalog_basic_v1}]}
+        order:
+          tiers:
+            - {link: changed_fixture, evals: [conversation/shop/find-lamp,
+                                              conversation/shop/find-mug]}
+        # Rule 6: the run reads the branch's fixture, which the reply shows.
+        fixture_used:
+          eval: conversation/shop/find-mug
+          branch_reply_has: found blue ceramic mug
+          base_reply_has: found blue mug
+
+  - id: s06-changed-persona
+    cause: a persona
+    link: changed_persona
+    steps: [J9-03]
+    branch: e2e/changed-persona
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [evals/dynamic/personas.sample.yaml]
+        components_changed: []
+        personas_changed: [budget_shopper]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/return-item, why: [{cause: changed_persona,
+                                                        via: budget_shopper}]}
+          - {eval: conversation/shop/shipping-cost, why: [{cause: changed_persona,
+                                                          via: budget_shopper}]}
+        order:
+          tiers:
+            - {link: changed_persona, evals: [conversation/shop/return-item,
+                                              conversation/shop/shipping-cost]}
+
+  - id: s07-added-set-member
+    cause: adding a set member
+    link: added_set_member
+    steps: [J9-03]
+    branch: e2e/added-set-member
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [lab/sets/weekly.yaml]
+        components_changed: []
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/store-hours, why: [{cause: added_set_member,
+                                                        via: product/weekly}]}
+        order:
+          tiers:
+            - {link: added_set_member, evals: [conversation/shop/store-hours]}
+
+  - id: s08-declaration
+    cause: the declaration (map diff)
+    link: fallback
+    steps: [J9-03, J9-20]
+    branch: e2e/declaration
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [lab/declaration.yaml, skills/gift-wrap/SKILL.md]
+        components_changed: []
+        components_added: [skill.gift-wrap]
+        # The new skill is loaded on use and no trace used it yet; no check aims at the step it
+        # serves; so the change maps to no eval and the smoke set runs (board RN-33).
+        picked_by: fallback_set
+        picks: &smoke_picks
+          - {eval: conversation/shop/order-status, why: [{cause: fallback, via: product/smoke}]}
+          - {eval: conversation/shop/find-mug, why: [{cause: fallback, via: product/smoke}]}
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: fallback, via: product/smoke}]}
+          - {eval: conversation/shop/shipping-cost, why: [{cause: fallback, via: product/smoke}]}
+          - {eval: conversation/shop/store-hours, why: [{cause: fallback, via: product/smoke}]}
+        map_diff:
+          - {node_id: skill.gift-wrap, change: added, serves: [shop.gifts]}
+          - {node_id: shop.gifts, change: changed, serves: []}
+        new_components_with_no_evals: [skill.gift-wrap]
+        starts_gap_draft: true
+        # Job 20's coverage on each side: per step, the evals with a check aimed at it; per
+        # component, the evals that declare it or whose traces used it.
+        coverage:
+          before: &coverage_base
+            shop.intent: 2
+            shop.search: 3
+            shop.gifts: 0
+            shop.respond: 13
+            shop.receipt: 1
+            "prompt.system#intent": 2
+            "prompt.system#respond": 2
+            tool.search: 0
+            skill.gift-ideas: 3
+            model.gifts: 3
+            skill.gift-receipt: 0
+          after:
+            <<: *coverage_base
+            skill.gift-wrap: 0
+
+  - id: s09-nothing-mapped
+    cause: nothing mapped (fallback)
+    link: fallback
+    steps: [J9-03, J9-20]
+    branch: e2e/nothing-mapped
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [app/format.py]
+        components_changed: []
+        picked_by: fallback_set
+        picks: *smoke_picks
+
+  - id: s10-judge-only
+    cause: a judge changed on the branch (D13 preview scope; rule 6, preview only)
+    steps: [J9-05, J9-21, J9-36]
+    branch: e2e/judge-only
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [lab/judges/reply_polite.yaml]
+        components_changed: []
+        picked_by: regrade_only
+        picks: []
+        product_calls: 0
+        regrade:
+          judge: reply_polite
+          scope: preview
+          # D13: the grades are the 100 most recent stored turns the judge's attachment reads.
+          # The calibration set is counted, not graded, until J9-FU-D13-CALIB-GRADES.
+          calibration_items: 60
+          stored_turns: 100
+          grades: 100
+          # The branch's rubric adds "no slang": these sampled replies say "lol", so its
+          # preview fails them where dev's counting rubric passes them.
+          preview_fails: [baseline/maybe-discount/t1, baseline/maybe-discount/t2,
+            history/maybe-discount/t1, history/maybe-discount/t2, history/maybe-discount/t3,
+            history/maybe-discount/t4, history/maybe-discount/t5, history/maybe-discount/t6,
+            history/maybe-discount/t7, history/maybe-discount/t8]
+
+  - id: s11-extractor-only
+    cause: an extractor
+    steps: [J9-22]
+    branch: e2e/extractor-only
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [lab/extractors/search.py]
+        components_changed: []
+        picked_by: regrade_only
+        picks: []
+        product_calls: 0
+        # Every stored turn of the seed's three runs that reached shop.search is re-extracted
+        # (the new version trims the query, so every one's output changes) and its search
+        # check re-graded; find-blank's blank query then fails.
+        reextract:
+          steps: [shop.search]
+          evals: [conversation/shop/find-blank, conversation/shop/find-lamp,
+                  conversation/shop/find-mug]
+          changed_outputs: [conversation/shop/find-blank, conversation/shop/find-lamp,
+                            conversation/shop/find-mug]
+          changed_verdicts: [baseline/find-blank/t1, baseline/find-blank/t2, history/find-blank/t1,
+                             history/find-blank/t2, history/find-blank/t3, history/find-blank/t4,
+                             history/find-blank/t5, history/find-blank/t6, history/find-blank/t7,
+                             history/find-blank/t8]
+          stored_turns: 32
+
+  - id: s12-bar-only
+    cause: a bar
+    steps: [J9-34]
+    branch: e2e/bar-only
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [lab/sets/gift-notes.yaml]
+        components_changed: []
+        picked_by: bar_preview
+        picks: []
+        product_calls: 0
+        runs_started: 0
+        # Recomputed from each live member's latest counting result on dev, graded by dev's
+        # judges, each eval once (D5): 2 of 3 (95% interval 0.21 to 0.94) is below 0.95 and
+        # meets 0.6.
+        bar_preview:
+          set: package/gift-notes
+          members: [conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+                    conversation/shop/gift-wrap-cost]
+          stored:
+            runs: {conversation/shop/gift-for-dad: weekly-after-d01,
+              conversation/shop/gift-under-20: baseline, conversation/shop/gift-wrap-cost: baseline}
+            passed: 2
+            graded: 3
+          before: {bar: {steps: {shop.respond: 0.95}, overall: 0.95}, outcome: below}
+          after: {bar: {steps: {shop.respond: 0.6}, overall: 0.6}, outcome: met}
+
+  - id: s13-model-change
+    cause: a product model change
+    steps: [J9-37]
+    branch: e2e/model-change
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [app/models/gifts.yaml]
+        components_changed: [model.gifts]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: observed_use, via: model.gifts}]}
+          - {eval: conversation/shop/gift-under-20, why: [{cause: observed_use, via: model.gifts}]}
+          - {eval: conversation/shop/gift-wrap-cost, why: [{cause: observed_use, via: model.gifts}]}
+        order: *gift_order
+
+  # A judge version newer than the baseline's: after the seed and after every branch is cut,
+  # dev's code rule `says_expected` folds whitespace. It changes one verdict: card-balance's
+  # fact has a double space, which the base version fails and the newer passes.
+  - id: d01-dev-judge-bump
+    cause: a newer judge version on the default branch
+    steps: [J9-06, J9-07]
+    target: dev
+    after: every branch scenario's cut
+    pushes:
+      - changes: [lab/judges/says_expected.py]
+
+  - id: d02-dev-driver-bump
+    cause: a newer Simulated user driver on the default branch, after s19's checks are made
+    # Read by J10-07 (`check_seed`): its dev-head compare is not like for like.
+    steps: []
+    target: dev
+    after: s19-prepared-push merge-base check
+    pushes:
+      - changes: [evals/turn_driver.py]
+
+  - id: s14-regress
+    cause: designed regressions, three pushes
+    steps: [J9-04, J9-06, J9-07, J9-08, J9-09, J9-11, J9-17]
+    branch: e2e/regress
+    pr: true
+    # Cut from dev before d01; push 1 goes after d01, so the merge base is not dev's head.
+    cut_before: [d01-dev-judge-bump]
+    shown_apart: [conversation/shop/edited-on-branch]
+    # D7: the stored baseline turns are re-graded with dev's newer judge, with no product call.
+    regraded_baseline:
+      judge: says_expected
+      from: base
+      to: d01-dev-judge-bump
+      turns_changed: [baseline/card-balance/t1, baseline/card-balance/t2]
+      verdict: {stored: failed, regraded: passed}
+      product_calls: 0
+    # D7's differences list (push 1).
+    differences:
+      - {kind: build, baseline: merge_base, this: push_head}
+      - {kind: component, component: "prompt.system#respond"}
+      - {kind: eval_version, eval: conversation/shop/edited-on-branch}
+      - {kind: judge_version, judge: says_expected, baseline_graded_by: base,
+         regraded_with: d01-dev-judge-bump}
+    pushes:
+      - changes: [evals/shop/edited-on-branch.yaml, prompts/system.txt]
+        components_changed: ["prompt.system#respond"]
+        picked_by: affected
+        picks: &regress_picks
+          - eval: conversation/shop/edited-on-branch
+            why: [{cause: changed_eval, via: evals/shop/edited-on-branch.yaml},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/maybe-discount
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/shipping-cost
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - {eval: conversation/shop/order-status, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/return-item, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/find-mug, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/gift-under-20, why: [{cause: check_aims_at_step,
+                                                          via: shop.respond}]}
+          - {eval: conversation/shop/gift-wrap-cost, why: [{cause: check_aims_at_step,
+                                                           via: shop.respond}]}
+          - {eval: conversation/shop/store-hours, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/card-balance, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/price-match, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/warranty, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+        order: &regress_order
+          tiers:
+            - {link: changed_eval, evals: [conversation/shop/edited-on-branch]}
+            - {link: declared_component, evals: [conversation/shop/maybe-discount,
+                                                 conversation/shop/shipping-cost]}
+            - {link: check_aims_at_step, evals: [conversation/shop/card-balance,
+                                                 conversation/shop/find-mug,
+                                                 conversation/shop/gift-for-dad,
+                                                 conversation/shop/gift-under-20,
+                                                 conversation/shop/gift-wrap-cost,
+                                                 conversation/shop/order-status,
+                                                 conversation/shop/price-match,
+                                                 conversation/shop/return-item,
+                                                 conversation/shop/store-hours,
+                                                 conversation/shop/warranty]}
+          likelier_first:
+            - {link: check_aims_at_step, failed: [conversation/shop/gift-wrap-cost,
+                                                  conversation/shop/price-match],
+                                                  passed: [conversation/shop/find-mug,
+                                                  conversation/shop/gift-for-dad,
+                                                  conversation/shop/gift-under-20,
+                                                  conversation/shop/order-status,
+                                                  conversation/shop/return-item,
+                                                  conversation/shop/store-hours],
+               no_history: [conversation/shop/warranty], regraded: [conversation/shop/card-balance]}
+        # J9-08: warranty has no merge-base result, so it runs there once; its cost is in the
+        # estimate. The rest reuse the seed's baseline run.
+        baseline: {build: merge_base, reused: [conversation/shop/card-balance,
+                                               conversation/shop/find-mug,
+                                               conversation/shop/gift-for-dad,
+                                               conversation/shop/gift-under-20,
+                                               conversation/shop/gift-wrap-cost,
+                                               conversation/shop/maybe-discount,
+                                               conversation/shop/order-status,
+                                               conversation/shop/price-match,
+                                               conversation/shop/return-item,
+                                               conversation/shop/shipping-cost,
+                                               conversation/shop/store-hours],
+                                               run_on_merge_base: [conversation/shop/warranty]}
+        estimate: {tries: 26, merge_base_tries: 2}
+        title: GOT WORSE (2)
+        outcomes:
+          got_worse: [conversation/shop/shipping-cost, conversation/shop/store-hours]
+          got_better: []
+          within_noise: [conversation/shop/maybe-discount]
+          failing_on_both: [conversation/shop/gift-wrap-cost, conversation/shop/price-match]
+          passing_on_both: [conversation/shop/card-balance, conversation/shop/find-mug,
+                            conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+                            conversation/shop/order-status, conversation/shop/return-item,
+                            conversation/shop/warranty]
+          not_graded: []
+        rates:
+          conversation/shop/card-balance: {baseline_as_stored: 0/2, baseline: 2/2, this: 2/2}
+          conversation/shop/maybe-discount: {baseline_as_stored: 2/2, baseline: 2/2, this: 1/2}
+          conversation/shop/shipping-cost: {baseline_as_stored: 2/2, baseline: 2/2, this: 0/2}
+          conversation/shop/store-hours: {baseline_as_stored: 2/2, baseline: 2/2, this: 0/2}
+      - changes: [prompts/system.txt]
+        components_changed: ["prompt.system#respond"]
+        picked_by: affected
+        picks: *regress_picks
+        order: *regress_order
+        baseline: &regress_reuse {build: merge_base, reused: [conversation/shop/card-balance,
+                                                              conversation/shop/find-mug,
+                                                              conversation/shop/gift-for-dad,
+                                                              conversation/shop/gift-under-20,
+                                                              conversation/shop/gift-wrap-cost,
+                                                              conversation/shop/maybe-discount,
+                                                              conversation/shop/order-status,
+                                                              conversation/shop/price-match,
+                                                              conversation/shop/return-item,
+                                                              conversation/shop/shipping-cost,
+                                                              conversation/shop/store-hours,
+                                                              conversation/shop/warranty],
+                                                              run_on_merge_base: []}
+        estimate: &regress_estimate {tries: 26, merge_base_tries: 0}
+        title: GOT WORSE (1)
+        outcomes:
+          got_worse: [conversation/shop/store-hours]
+          got_better: []
+          within_noise: [conversation/shop/maybe-discount]
+          failing_on_both: [conversation/shop/gift-wrap-cost, conversation/shop/price-match]
+          passing_on_both: [conversation/shop/card-balance, conversation/shop/find-mug,
+                            conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+                            conversation/shop/order-status, conversation/shop/return-item,
+                            conversation/shop/shipping-cost, conversation/shop/warranty]
+          not_graded: []
+        rates:
+          conversation/shop/card-balance: {baseline_as_stored: 0/2, baseline: 2/2, this: 2/2}
+          conversation/shop/maybe-discount: {baseline_as_stored: 2/2, baseline: 2/2, this: 1/2}
+          conversation/shop/store-hours: {baseline_as_stored: 2/2, baseline: 2/2, this: 0/2}
+      - changes: [prompts/system.txt]
+        components_changed: ["prompt.system#respond"]
+        picked_by: affected
+        picks: *regress_picks
+        order: *regress_order
+        baseline: *regress_reuse
+        estimate: *regress_estimate
+        title: NOTHING GOT WORSE
+        outcomes:
+          got_worse: []
+          got_better: []
+          within_noise: [conversation/shop/maybe-discount]
+          failing_on_both: [conversation/shop/gift-wrap-cost, conversation/shop/price-match]
+          passing_on_both: [conversation/shop/card-balance, conversation/shop/find-mug,
+                            conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+                            conversation/shop/order-status, conversation/shop/return-item,
+                            conversation/shop/shipping-cost, conversation/shop/store-hours,
+                            conversation/shop/warranty]
+          not_graded: []
+        rates:
+          conversation/shop/card-balance: {baseline_as_stored: 0/2, baseline: 2/2, this: 2/2}
+          conversation/shop/maybe-discount: {baseline_as_stored: 2/2, baseline: 2/2, this: 1/2}
+
+  # Rule 7: the feature's branch runs its package within the approved revision's limit and is
+  # judged against the revision's bar; its building evals stay out of the change check.
+  - id: s15-feature-branch
+    cause: a feature's branch with building evals
+    steps: [J9-25, J9-28]
+    branch: feat/gift-notes
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [evals/shop/gift-note-card.yaml, evals/shop/gift-note-long.yaml,
+                  prompts/system.txt]
+        components_changed: ["prompt.system#respond"]
+        building: [conversation/shop/gift-note-card, conversation/shop/gift-note-long]
+        picked_by: affected
+        left_out: [conversation/shop/gift-note-card, conversation/shop/gift-note-long]
+        picks:
+          - eval: conversation/shop/maybe-discount
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/shipping-cost
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - {eval: conversation/shop/order-status, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/return-item, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/find-mug, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/gift-under-20, why: [{cause: check_aims_at_step,
+                                                          via: shop.respond}]}
+          - {eval: conversation/shop/gift-wrap-cost, why: [{cause: check_aims_at_step,
+                                                           via: shop.respond}]}
+          - {eval: conversation/shop/store-hours, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/card-balance, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/price-match, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/warranty, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+          - {eval: conversation/shop/edited-on-branch, why: [{cause: check_aims_at_step,
+                                                             via: shop.respond}]}
+        order:
+          tiers:
+            - {link: declared_component, evals: [conversation/shop/maybe-discount,
+                                                 conversation/shop/shipping-cost]}
+            - {link: check_aims_at_step, evals: [conversation/shop/card-balance,
+                                                 conversation/shop/edited-on-branch,
+                                                 conversation/shop/find-mug,
+                                                 conversation/shop/gift-for-dad,
+                                                 conversation/shop/gift-under-20,
+                                                 conversation/shop/gift-wrap-cost,
+                                                 conversation/shop/order-status,
+                                                 conversation/shop/price-match,
+                                                 conversation/shop/return-item,
+                                                 conversation/shop/store-hours,
+                                                 conversation/shop/warranty]}
+          likelier_first:
+            - {link: check_aims_at_step, failed: [conversation/shop/gift-wrap-cost,
+                                                  conversation/shop/price-match],
+                                                  passed: [conversation/shop/edited-on-branch,
+                                                  conversation/shop/find-mug,
+                                                  conversation/shop/gift-for-dad,
+                                                  conversation/shop/gift-under-20,
+                                                  conversation/shop/order-status,
+                                                  conversation/shop/return-item,
+                                                  conversation/shop/store-hours],
+               no_history: [conversation/shop/warranty], regraded: [conversation/shop/card-balance]}
+        # Each eval counts once (D5). Counting scope: the live members by dev's judges (2 of
+        # 3), the building members by the revision's (2 of 2); 4 of 5 meets the revision's bar
+        # of 0.8. Graded the wrong way it isn't met: the live members by the revision's judges
+        # (2 of 5), the building members by dev's (3 of 5, its interval holds 0.8), or 4 of 5
+        # against the branch file's bar of 0.95 (its interval holds 0.95).
+        package:
+          set: package/gift-notes
+          revision: 1
+          live_members: [conversation/shop/gift-for-dad, conversation/shop/gift-under-20,
+                         conversation/shop/gift-wrap-cost]
+          building_members: [conversation/shop/gift-note-card, conversation/shop/gift-note-long]
+          scopes:
+            live: {judges: default, passed: 2, graded: 3}
+            building: {judges: revision, passed: 2, graded: 2}
+          bar_outcome: met
+          if_graded_wrong:
+            live_by_revision: below
+            building_by_default: below_within_noise
+            branch_file_bar: below_within_noise
+          # G approves the revision after push 1; the approval's commit on the branch is the
+          # push the package line lands on (FE-9).
+          approval: {after_push: 1, commit_by: lab, package_line_on: approval_commit}
+
+  # J9-04 in one push: a declared component (the Respond section) and an observed-use one (the
+  # gift model's settings) change together, so the three links' tiers meet in one plan, and a
+  # failing eval sits behind passing ones in two tiers.
+  - id: s18-mixed-order
+    cause: links of every J9-04 tier in one push
+    steps: [J9-04]
+    branch: e2e/mixed-order
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    pushes:
+      - changes: [app/models/gifts.yaml, prompts/system.txt]
+        components_changed: [model.gifts, "prompt.system#respond"]
+        picked_by: affected
+        picks:
+          - eval: conversation/shop/maybe-discount
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/shipping-cost
+            why: [{cause: declared_component, via: "prompt.system#respond"},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/gift-for-dad
+            why: [{cause: observed_use, via: model.gifts},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/gift-under-20
+            why: [{cause: observed_use, via: model.gifts},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - eval: conversation/shop/gift-wrap-cost
+            why: [{cause: observed_use, via: model.gifts},
+                  {cause: check_aims_at_step, via: shop.respond}]
+          - {eval: conversation/shop/order-status, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/return-item, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/find-mug, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+          - {eval: conversation/shop/store-hours, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/card-balance, why: [{cause: check_aims_at_step,
+                                                         via: shop.respond}]}
+          - {eval: conversation/shop/price-match, why: [{cause: check_aims_at_step,
+                                                        via: shop.respond}]}
+          - {eval: conversation/shop/warranty, why: [{cause: check_aims_at_step,
+                                                     via: shop.respond}]}
+          - {eval: conversation/shop/edited-on-branch, why: [{cause: check_aims_at_step,
+                                                             via: shop.respond}]}
+        order:
+          tiers:
+            - {link: declared_component, evals: [conversation/shop/maybe-discount,
+                                                 conversation/shop/shipping-cost]}
+            - {link: observed_use, evals: [conversation/shop/gift-for-dad,
+                                           conversation/shop/gift-under-20,
+                                           conversation/shop/gift-wrap-cost]}
+            - {link: check_aims_at_step, evals: [conversation/shop/card-balance,
+                                                 conversation/shop/edited-on-branch,
+                                                 conversation/shop/find-mug,
+                                                 conversation/shop/order-status,
+                                                 conversation/shop/price-match,
+                                                 conversation/shop/return-item,
+                                                 conversation/shop/store-hours,
+                                                 conversation/shop/warranty]}
+          likelier_first:
+            - {link: observed_use, failed: [conversation/shop/gift-wrap-cost],
+                                            passed: [conversation/shop/gift-for-dad,
+                                            conversation/shop/gift-under-20]}
+            - {link: check_aims_at_step, failed: [conversation/shop/price-match],
+                                                  passed: [conversation/shop/edited-on-branch,
+                                                  conversation/shop/find-mug,
+                                                  conversation/shop/order-status,
+                                                  conversation/shop/return-item,
+                                                  conversation/shop/store-hours],
+               no_history: [conversation/shop/warranty], regraded: [conversation/shop/card-balance]}
+
+  # J9-02: a pushed branch without a pull request runs on request; opening the PR makes the
+  # check automatic. The change is s01's.
+  - id: s16-no-pr
+    cause: a branch with no pull request
+    steps: [J9-02]
+    branch: e2e/no-pr
+    pr: false
+    cut_before: [d01-dev-judge-bump]
+    same_as: s01-declared-component
+
+  # J9-01: the session's "check my change" on a working copy (not pushed): publish.py
+  # `write --onto <checkout>` lays s01's change on a checkout of dev's base commit.
+  - id: s17-working-copy
+    cause: a working copy
+    steps: [J9-01]
+    target: working_copy
+    same_as: s01-declared-component
+
+  # J10-07's prepared push (the check seed, `check_seed` below): one push that changes an eval
+  # (cancel-order, shown apart), a fixture (catalog_gifts_v1, so gift-for-dad is shown apart),
+  # the simulated user (budget_shopper), adds card-balance to the weekly set (so dev's newer
+  # `says_expected` re-grades a reused stored result) and changes the gift-receipt skill, so
+  # gift-receipt, which no seed run holds, is picked and run on the merge base (J9-08).
+  - id: s19-prepared-push
+    cause: J10-07's prepared push, one change of each kind the vs chip accounts for
+    # Read by J10-07 (`check_seed`), not by a J9 step's test.
+    steps: []
+    branch: e2e/prepared
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    # D7: an eval edited on the branch, and one reading a fixture the branch changed.
+    shown_apart: [conversation/shop/cancel-order, conversation/shop/gift-for-dad]
+    regraded_baseline:
+      judge: says_expected
+      from: base
+      to: d01-dev-judge-bump
+      turns_changed: [baseline/card-balance/t1, baseline/card-balance/t2]
+      verdict: {stored: failed, regraded: passed}
+      product_calls: 0
+    differences:
+      - {kind: build, baseline: merge_base, this: push_head}
+      - {kind: component, component: skill.gift-receipt}
+      - {kind: eval_version, eval: conversation/shop/cancel-order}
+      - {kind: fixture, fixture: catalog_gifts_v1}
+      - {kind: simulated_user, persona: budget_shopper}
+      - {kind: judge_version, judge: says_expected, baseline_graded_by: base,
+         regraded_with: d01-dev-judge-bump}
+    pushes:
+      - changes: [evals/dynamic/personas.sample.yaml,
+                  evals/sanity/packs/_fixtures/catalog_gifts_v1, evals/shop/cancel-order.yaml,
+                  lab/sets/weekly.yaml, skills/gift-receipt/SKILL.md]
+        components_changed: [skill.gift-receipt]
+        personas_changed: [budget_shopper]
+        picked_by: affected
+        picks:
+          - eval: conversation/shop/cancel-order
+            why: [{cause: changed_eval, via: evals/shop/cancel-order.yaml}]
+          - {eval: conversation/shop/gift-for-dad, why: [{cause: changed_fixture,
+                                                         via: catalog_gifts_v1}]}
+          - {eval: conversation/shop/return-item, why: [{cause: changed_persona,
+                                                        via: budget_shopper}]}
+          - {eval: conversation/shop/shipping-cost, why: [{cause: changed_persona,
+                                                          via: budget_shopper}]}
+          - {eval: conversation/shop/card-balance, why: [{cause: added_set_member,
+                                                         via: product/weekly}]}
+          - {eval: conversation/shop/gift-receipt, why: [{cause: check_aims_at_step,
+                                                         via: shop.receipt}]}
+        order:
+          tiers:
+            - {link: changed_eval, evals: [conversation/shop/cancel-order]}
+            - {link: changed_fixture, evals: [conversation/shop/gift-for-dad]}
+            - {link: changed_persona, evals: [conversation/shop/return-item,
+                                              conversation/shop/shipping-cost]}
+            - {link: added_set_member, evals: [conversation/shop/card-balance]}
+            - {link: check_aims_at_step, evals: [conversation/shop/gift-receipt]}
+        # J9-08: gift-receipt has no merge-base result, so it runs there once (the fill); the
+        # rest reuse the seed's baseline run.
+        baseline: {build: merge_base, reused: [conversation/shop/card-balance,
+                                               conversation/shop/return-item,
+                                               conversation/shop/shipping-cost],
+                                               run_on_merge_base: [conversation/shop/gift-receipt]}
+        estimate: {tries: 12, merge_base_tries: 2}
+        title: NOTHING GOT WORSE
+        outcomes:
+          got_worse: []
+          got_better: []
+          within_noise: []
+          failing_on_both: []
+          passing_on_both: [conversation/shop/card-balance, conversation/shop/gift-receipt,
+                            conversation/shop/return-item, conversation/shop/shipping-cost]
+          not_graded: []
+        rates:
+          conversation/shop/card-balance: {baseline_as_stored: 0/2, baseline: 2/2, this: 2/2}
+
+  # J22-06's running push (PR-3, `running_push_seed` below): push 1 is s06's persona change and
+  # its merge-base check completes at seed time; push 2 adds s03's search tool change, a new
+  # head with a new plan, and its check is started and stays running under H's
+  # HX-FAULTS-RUN-UNFINISHED switch. Push 2's outcomes are what it would show if it finished;
+  # the walk reads push 1's rows while it runs.
+  - id: s20-running-push
+    cause: J22-06's running push, a newer push whose check is still running
+    # Read by J22-06 (`running_push_seed`), not by a J9 step's test.
+    steps: []
+    branch: e2e/running-push
+    pr: true
+    cut_before: [d01-dev-judge-bump]
+    shown_apart: []
+    pushes:
+      - changes: [evals/dynamic/personas.sample.yaml]
+        components_changed: []
+        personas_changed: [budget_shopper]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/return-item, why: [{cause: changed_persona,
+                                                        via: budget_shopper}]}
+          - {eval: conversation/shop/shipping-cost, why: [{cause: changed_persona,
+                                                          via: budget_shopper}]}
+        order:
+          tiers:
+            - {link: changed_persona, evals: [conversation/shop/return-item,
+                                              conversation/shop/shipping-cost]}
+        baseline: {build: merge_base, reused: [conversation/shop/return-item,
+                                               conversation/shop/shipping-cost],
+                                               run_on_merge_base: []}
+        estimate: {tries: 4, merge_base_tries: 0}
+        title: NOTHING GOT WORSE
+        outcomes:
+          got_worse: []
+          got_better: []
+          within_noise: []
+          failing_on_both: []
+          passing_on_both: [conversation/shop/return-item, conversation/shop/shipping-cost]
+          not_graded: []
+        rates: {}
+      - changes: [tools/search.yaml]
+        components_changed: [tool.search]
+        personas_changed: [budget_shopper]
+        picked_by: affected
+        picks:
+          - {eval: conversation/shop/return-item, why: [{cause: changed_persona,
+                                                        via: budget_shopper}]}
+          - {eval: conversation/shop/shipping-cost, why: [{cause: changed_persona,
+                                                          via: budget_shopper}]}
+          - {eval: conversation/shop/find-mug, why: [{cause: check_aims_at_step, via: shop.search}]}
+          - {eval: conversation/shop/find-lamp, why: [{cause: check_aims_at_step,
+                                                      via: shop.search}]}
+          - {eval: conversation/shop/find-blank, why: [{cause: check_aims_at_step,
+                                                       via: shop.search}]}
+        order:
+          tiers:
+            - {link: changed_persona, evals: [conversation/shop/return-item,
+                                              conversation/shop/shipping-cost]}
+            - {link: check_aims_at_step, evals: [conversation/shop/find-blank,
+                                                 conversation/shop/find-lamp,
+                                                 conversation/shop/find-mug]}
+        baseline: {build: merge_base, reused: [conversation/shop/find-blank,
+                                               conversation/shop/find-lamp,
+                                               conversation/shop/find-mug,
+                                               conversation/shop/return-item,
+                                               conversation/shop/shipping-cost],
+                                               run_on_merge_base: []}
+        estimate: {tries: 10, merge_base_tries: 0}
+        title: NOTHING GOT WORSE
+        outcomes:
+          got_worse: []
+          got_better: []
+          within_noise: []
+          failing_on_both: []
+          passing_on_both: [conversation/shop/find-blank, conversation/shop/find-lamp,
+                            conversation/shop/find-mug, conversation/shop/return-item,
+                            conversation/shop/shipping-cost]
+          not_graded: []
+        rates: {}
+
+# J10-07's check seed: the static facts of s19's push 1 the J10 seeder pins, before it holds
+# both checks (merge base and dev's head) for the suite to release. The seeder adds the ids it
+# made (commits, runs, plans, checks, the fill's cost) through e2e_change.check_seed_record; the
+# versions are each file's sha-256 on the merge base and at the push (the judge's code: base and
+# dev after d01). The judge pair is seeded only when an executor can re-grade.
+check_seed:
+  scenario: s19-prepared-push
+  push: 1
+  repository: Inomy-shop/e2e-change
+  branch: e2e/prepared
+  run: history
+  edited: {eval: conversation/shop/cancel-order, path: evals/shop/cancel-order.yaml}
+  judge: {id: says_expected, eval: conversation/shop/card-balance, before: base,
+    after: d01-dev-judge-bump, only_with_executor: true}
+  fixture: {id: catalog_gifts_v1, eval: conversation/shop/gift-for-dad,
+    path: evals/sanity/packs/_fixtures/catalog_gifts_v1}
+  # The Simulated user: the Lab compares the builds' trusted driver fingerprints, so dev's head
+  # after d02 drives with another driver than the push. The seeder passes both fingerprints.
+  driver: {id: simulated_user, eval: conversation/shop/return-item, path: evals/turn_driver.py,
+    before: d02-dev-driver-bump, after: s19-prepared-push}
+  fill: {eval: conversation/shop/gift-receipt}
+  # Order: s19's push 1, then the merge-base check; then d02 lands on dev; then the dev-head
+  # check, so its baseline is dev's head with d02's driver while the merge base keeps s19's.
+  checks: {merge_base: {held: true, before: d02-dev-driver-bump},
+    dev_head: {held: true, after: d02-dev-driver-bump}}
+
+# J22-06's running push (PR-3): the static facts of s20 the seeder pins. Push 1's merge-base
+# check completes at seed time; the seeder turns on H's HX-FAULTS-RUN-UNFINISHED switch before
+# push 2, so push 2's merge-base check is started and stays running, and J22-06 clears the switch
+# after reading. While push 2 runs, the PR comment shows push 1's completed rows
+# (lab/checks/comment.py `_last_complete`). The seeder adds the ids it made (the merge base, the
+# PR, each push's head and check) through e2e_change.running_push_seed_record.
+running_push_seed:
+  scenario: s20-running-push
+  repository: Inomy-shop/e2e-change
+  branch: e2e/running-push
+  baseline: merge_base
+  shown_push: 1
+  running_push: 2
+  # The running push is seeded only after the walk's last scenario, so no other scenario's seed
+  # run (s19's, d02's) starts under the fault. H's `run_unfinished` (#3916) holds every manual
+  # run of the e2e product while it is on, so (mac-86's ruling (a), d0cddf9f) it is set for at
+  # most 5 minutes and J22-06 clears it by its fault_id right after reading PR-3; and J10-07
+  # never releases s19's held checks while a run_unfinished fault is active on the product
+  # (`exclusive`), so the two suites' windows never overlap.
+  push_after: d02-dev-driver-bump
+  switch:
+    id: HX-FAULTS-RUN-UNFINISHED
+    fault: run_unfinished
+    scope: product
+    minutes: 5
+    reason: J22-06 PR-3
+    "on": before running_push
+    "off": after J22-06 reads
+  exclusive:
+    suite: J10-07
+    scenario: s19-prepared-push
+    release_waits_while: run_unfinished
+  shown_evals: [conversation/shop/return-item, conversation/shop/shipping-cost]

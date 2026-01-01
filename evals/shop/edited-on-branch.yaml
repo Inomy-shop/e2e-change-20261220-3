@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/edited-on-branch
+feature: shop-help
+target: shop.respond
+use_case: product-search
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Do you sell candles?
+expected_facts:
+- fact: we sell candles
+  by: walk-maya@inomy.shop
+checks:
+- id: says candles are sold
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

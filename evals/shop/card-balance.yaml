@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/card-balance
+feature: shop-help
+target: shop.respond
+use_case: store-info
+kind_of_case: plain_ask
+input:
+- role: user
+  text: What is my card balance?
+expected_facts:
+- fact: your card balance is shown in  your account
+  by: walk-maya@inomy.shop
+checks:
+- id: says where the balance is
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

@@ -1,0 +1,28 @@
+schema: lab.eval/1
+id: conversation/shop/find-mug
+feature: shop-help
+target: shop.respond
+use_case: product-search
+kind_of_case: plain_ask
+fixtures:
+- catalog_basic_v1
+input:
+- role: user
+  text: Find me a mug
+expected_facts:
+- fact: the blue mug costs 12 dollars
+  by: walk-maya@inomy.shop
+checks:
+- id: searches the catalog
+  aims_at: shop.search
+  judge: search_used
+  turns:
+  - 1
+- id: says the mug's price
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

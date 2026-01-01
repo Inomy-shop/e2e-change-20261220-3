@@ -1,0 +1,25 @@
+schema: lab.judge/1
+id: reply_polite
+kind: model
+aims_at: shop.respond
+reads:
+- step.respond.output
+needs_expected_facts: false
+output: verdict
+reason_codes:
+- impolite
+rubric: 'Pass when the reply is courteous and plain: no blame, no sarcasm, no pressure to buy.'
+model:
+  id: claude-sonnet-5-5
+  adapter: claude_code
+  params: provider_defaults
+samples:
+  n: 1
+  combine: majority
+minimum_agreement: 0.8
+attach:
+- steps:
+  - shop.respond
+  traffic:
+  - eval
+owner: walk-priya@inomy.shop

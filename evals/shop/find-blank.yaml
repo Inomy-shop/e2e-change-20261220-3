@@ -1,0 +1,21 @@
+schema: lab.eval/1
+id: conversation/shop/find-blank
+feature: shop-help
+target: shop.respond
+use_case: product-search
+kind_of_case: plain_ask
+input:
+- role: user
+  text: Find  ?
+expected_facts:
+- fact: asks what to find
+  by: walk-maya@inomy.shop
+checks:
+- id: searches the catalog
+  aims_at: shop.search
+  judge: search_used
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false

@@ -1,0 +1,22 @@
+schema: lab.eval/1
+id: conversation/shop/gift-under-20
+feature: gift-notes
+target: shop.respond
+use_case: gift-ideas
+kind_of_case: gift_ask
+persona: gift_giver
+input:
+- role: user
+  text: A gift under 20 dollars
+expected_facts:
+- fact: gift wrap is available
+  by: walk-maya@inomy.shop
+checks:
+- id: offers gift wrap
+  aims_at: shop.respond
+  judge: says_expected
+  turns:
+  - 1
+tries: 2
+locked: false
+guard: false
